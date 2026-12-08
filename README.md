@@ -1,73 +1,61 @@
-# React + TypeScript + Vite
+# INGRES ChatBOT (JalSathi)
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+An AI-powered groundwater intelligence chatbot built for **Smart India Hackathon 2025 (SIH25066)** to help policymakers, researchers, and citizens query India's groundwater resources using natural language.
 
-Currently, two official plugins are available:
+---
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## Overview
 
-## React Compiler
+India's groundwater assessment data (published by the Ministry of Jal Shakti / Central Ground Water Board) is locked in massive, complex Excel files and PDFs. **INGRES (India National Groundwater Resources Expert System)** uses **Retrieval-Augmented Generation (RAG)** to make this data easily queryable without hallucinating numbers.
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+### Key Features
+- **Natural Language Queries:** Ask questions about groundwater recharge, extraction stages, and block categorizations (Safe, Semi-Critical, Critical, Over-Exploited, Saline).
+- **Grounded Answers:** Retrieves real assessment data via vector search before generating responses, ensuring factual accuracy.
+- **Multi-Year Insights:** Supports groundwater trends across assessment years (2017–2025).
+- **Secure Access:** Built-in JWT authentication and input sanitization for safe deployment.
 
-## Expanding the ESLint configuration
+---
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+## Tech Stack
 
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
+- **Frontend:** React, TypeScript, Vite
+- **Backend:** FastAPI (Python)
+- **Database & Vector Store:** Supabase (PostgreSQL + `pgvector`)
+- **AI & Embeddings:** 
+  - Embeddings: `all-MiniLM-L6-v2` (SentenceTransformers)
+  - LLM: Gemini 2.0 Flash (via OpenRouter)
 
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
+---
 
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-```
+## Architecture
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+1. **Offline Data Ingestion:** Raw GEC assessment reports are parsed, normalized, chunked, and embedded into 384-dimensional vectors stored in Supabase.
+2. **Query & Retrieval:** User questions are embedded and matched against stored groundwater records using cosine similarity (`pgvector`).
+3. **Response Generation:** Relevant data chunks are passed as strict context to Gemini 2.0 Flash to generate clear, cited answers.
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+---
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-```
+## Getting Started
+
+### Prerequisites
+- Python 3.10+
+- Node.js 18+
+- Supabase account (with `pgvector` enabled)
+# Navigate to backend directory and install dependencies
+pip install -r requirements.txt
+
+# Configure environment variables (.env)
+SUPABASE_URL=your_supabase_url
+SUPABASE_KEY=your_supabase_key
+OPENROUTER_API_KEY=your_openrouter_key
+JWT_SECRET=your_secret_key
+
+# Run the FastAPI server
+uvicorn main:app --reload
+
+# Navigate to frontend directory and install dependencies
+npm install
+
+# Start the development server
+npm run dev
+
